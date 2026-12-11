@@ -1,0 +1,8 @@
+{
+  "name": "catalogo-produtos-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/rodar.js"
+  }
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Produtos — Gestão de Inventário</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Catálogo de Produtos</h1>
+          <p class="subtitle">Arquitetura em Camadas · PHP 8.3 &amp; PostgreSQL</p>
+        </div>
+      </div>
+      <div class="stats-pill" id="contador-produtos">0 produtos</div>
+    </header>
+
+    <div id="feedback-banner" class="banner oculto" role="status" aria-live="polite"></div>
+
+    <main class="workspace">
+      <section class="card form-panel" aria-labelledby="form-titulo">
+        <div class="card-header">
+          <h2 id="form-titulo">Novo Produto</h2>
+          <span id="modo-badge" class="badge badge-neutral">Cadastro</span>
+        </div>
+
+        <form id="produto-form" novalidate>
+          <input type="hidden" id="produto-id" />
+
+          <div class="field-group">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoria" required>
+              <option value="">Selecione uma categoria...</option>
+              <option value="Eletrônicos">Eletrônicos</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Mobiliário">Mobiliário</option>
+              <option value="Áudio &amp; Vídeo">Áudio &amp; Vídeo</option>
+              <option value="Armazenamento">Armazenamento</option>
+              <option value="Redes">Redes</option>
+              <option value="Acessórios">Acessórios</option>
+            </select>
+            <span class="field-error" id="erro-categoria"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="nome">Nome do Produto</label>
+            <input type="text" id="nome" name="nome" placeholder="Ex: Monitor Ultrawide 34&quot;" maxlength="120" required />
+            <span class="field-error" id="erro-nome"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="valor">Valor (R$)</label>
+              <input type="text" id="valor" name="valor" inputmode="decimal" placeholder="0,00" required />
+              <span class="field-error" id="erro-valor"></span>
+            </div>
+
+            <div class="field-group">
+              <label for="estoque">Estoque (un.)</label>
+              <input type="number" id="estoque" name="estoque" min="0" step="1" placeholder="0" required />
+              <span class="field-error" id="erro-estoque"></span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="descricao">Descrição Técnica</label>
+            <textarea id="descricao" name="descricao" rows="3" maxlength="500" placeholder="Especificações principais, modelo, dimensões..." required></textarea>
+            <span class="field-error" id="erro-descricao"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-salvar" class="btn btn-primary">Cadastrar Produto</button>
+            <button type="button" id="btn-cancelar" class="btn btn-ghost oculto">Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card table-panel" aria-labelledby="lista-titulo">
+        <div class="card-header">
+          <h2 id="lista-titulo">Inventário Cadastrado</h2>
+          <input type="search" id="filtro-busca" class="search-input" placeholder="Filtrar por nome ou categoria..." aria-label="Filtrar produtos" />
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th class="num">Valor</th>
+                <th class="num">Estoque</th>
+                <th class="actions-col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-corpo">
+              <tr>
+                <td colspan="5" class="empty-state">Carregando inventário...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
