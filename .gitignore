@@ -1,0 +1,13 @@
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Variáveis de ambiente locais e logs
+.env
+*.log
+
+# Dependências locais (caso rode testes fora do container)
+node_modules/
+vendor/
