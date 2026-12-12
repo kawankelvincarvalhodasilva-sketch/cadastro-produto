@@ -12,12 +12,13 @@ final class ProdutoPresenter
     public static function item(Produto $produto): array
     {
         return [
-            'id'        => $produto->id,
-            'categoria' => $produto->categoria,
-            'nome'      => $produto->nome,
-            'descricao' => $produto->descricao,
-            'valor'     => $produto->valor,
-            'estoque'   => $produto->estoque,
+            'id'           => $produto->id,
+            'categoria_id' => $produto->categoriaId,
+            'categoria'    => $produto->categoriaNome,
+            'nome'         => $produto->nome,
+            'descricao'    => $produto->descricao,
+            'valor'        => $produto->valor,
+            'estoque'      => $produto->estoque,
         ];
     }
 

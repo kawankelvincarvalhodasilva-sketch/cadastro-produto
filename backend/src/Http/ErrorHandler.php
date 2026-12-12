@@ -52,14 +52,24 @@ final class ErrorHandler
             ], $e->statusCode);
         }
 
-        if ($e instanceof PDOException && (string)$e->getCode() === '23505') {
-            return Response::json([
-                'error' => [
-                    'code'    => 'produto_conflict',
-                    'message' => 'Já existe um produto cadastrado com este nome nessa categoria.',
-                    'fields'  => ['nome' => 'Produto duplicado nesta categoria.'],
-                ],
-            ], 409);
+        if ($e instanceof PDOException) {
+            $sqlState = (string)$e->getCode();
+            if ($sqlState === '23505') {
+                return Response::json([
+                    'error' => [
+                        'code'    => 'unique_conflict',
+                        'message' => 'Registro duplicado: já existe um item com estes mesmos dados.',
+                    ],
+                ], 409);
+            }
+            if ($sqlState === '23503') {
+                return Response::json([
+                    'error' => [
+                        'code'    => 'integrity_conflict',
+                        'message' => 'Operação bloqueada por integridade referencial: o registro está vinculado a outros dados.',
+                    ],
+                ], 409);
+            }
         }
 
         error_log('[API Error] ' . $e->getMessage() . "\n" . $e->getTraceAsString());

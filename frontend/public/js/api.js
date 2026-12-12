@@ -7,7 +7,18 @@ export class ApiError extends Error {
   }
 }
 
-export function criarProdutosApi({ baseUrl, fetchImpl = fetch }) {
+function buildQuery(params = {}) {
+  const qs = new URLSearchParams();
+  for (const [key, val] of Object.entries(params)) {
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      qs.set(key, String(val).trim());
+    }
+  }
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
+export function criarEstoqueOnApi({ baseUrl, fetchImpl = fetch }) {
   async function request(path, options = {}) {
     let response;
     try {
@@ -48,9 +59,24 @@ export function criarProdutosApi({ baseUrl, fetchImpl = fetch }) {
   }
 
   return {
-    listar: () => request('/produtos'),
-    cadastrar: (dados) => request('/produtos', { method: 'POST', body: JSON.stringify(dados) }),
-    atualizar: (id, dados) => request(`/produtos/${id}`, { method: 'PUT', body: JSON.stringify(dados) }),
-    remover: (id) => request(`/produtos/${id}`, { method: 'DELETE' }),
+    categorias: {
+      listar: () => request('/categorias'),
+      cadastrar: (dados) => request('/categorias', { method: 'POST', body: JSON.stringify(dados) }),
+      atualizar: (id, dados) => request(`/categorias/${id}`, { method: 'PUT', body: JSON.stringify(dados) }),
+      remover: (id) => request(`/categorias/${id}`, { method: 'DELETE' }),
+    },
+    produtos: {
+      listar: (filtros = {}) => request(`/produtos${buildQuery(filtros)}`),
+      cadastrar: (dados) => request('/produtos', { method: 'POST', body: JSON.stringify(dados) }),
+      atualizar: (id, dados) => request(`/produtos/${id}`, { method: 'PUT', body: JSON.stringify(dados) }),
+      remover: (id) => request(`/produtos/${id}`, { method: 'DELETE' }),
+    },
+    estoque: {
+      listar: (filtros = {}) => request(`/movimentacoes${buildQuery(filtros)}`),
+      movimentar: (dados) => request('/movimentacoes', { method: 'POST', body: JSON.stringify(dados) }),
+    },
+    auditoria: {
+      listar: (filtros = {}) => request(`/auditoria${buildQuery(filtros)}`),
+    },
   };
 }

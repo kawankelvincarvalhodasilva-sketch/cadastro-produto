@@ -6,31 +6,20 @@ namespace App\Domain;
 
 final class ProdutoValidator implements ProdutoValidatorInterface
 {
-    public const CATEGORIAS_PERMITIDAS = [
-        'Eletrônicos',
-        'Periféricos',
-        'Mobiliário',
-        'Áudio & Vídeo',
-        'Armazenamento',
-        'Redes',
-        'Acessórios',
-    ];
-
     /** @param array<string, mixed> $input */
     public function validar(array $input): ValidationResult
     {
         $errors = [];
 
-        $categoria = trim((string)($input['categoria'] ?? ''));
-        $nome      = preg_replace('/\s+/', ' ', trim((string)($input['nome'] ?? ''))) ?? '';
-        $descricao = trim((string)($input['descricao'] ?? ''));
-        $valorRaw  = $input['valor'] ?? null;
-        $estoqueRaw = $input['estoque'] ?? null;
+        $categoriaIdRaw = $input['categoria_id'] ?? null;
+        $nome           = preg_replace('/\s+/', ' ', trim((string)($input['nome'] ?? ''))) ?? '';
+        $descricao      = trim((string)($input['descricao'] ?? ''));
+        $valorRaw       = $input['valor'] ?? null;
+        $estoqueRaw     = $input['estoque'] ?? null;
 
-        if ($categoria === '') {
-            $errors['categoria'] = 'A categoria é obrigatória.';
-        } elseif (!in_array($categoria, self::CATEGORIAS_PERMITIDAS, true)) {
-            $errors['categoria'] = 'Selecione uma categoria válida.';
+        $categoriaId = $this->parseInteiroPositivo($categoriaIdRaw);
+        if ($categoriaId === null) {
+            $errors['categoria_id'] = 'Selecione uma categoria válida.';
         }
 
         $lenNome = mb_strlen($nome);
@@ -63,14 +52,25 @@ final class ProdutoValidator implements ProdutoValidatorInterface
 
         return new ValidationResult(
             data: [
-                'categoria' => $categoria,
-                'nome'      => $nome,
-                'descricao' => $descricao,
-                'valor'     => $valor ?? 0.0,
-                'estoque'   => $estoque ?? 0,
+                'categoria_id' => $categoriaId ?? 0,
+                'nome'         => $nome,
+                'descricao'    => $descricao,
+                'valor'        => $valor ?? 0.0,
+                'estoque'      => $estoque ?? 0,
             ],
             errors: $errors
         );
+    }
+
+    private function parseInteiroPositivo(mixed $raw): ?int
+    {
+        if (is_int($raw) && $raw > 0) {
+            return $raw;
+        }
+        if (is_string($raw) && preg_match('/^[1-9]\d*$/', trim($raw)) === 1) {
+            return (int)trim($raw);
+        }
+        return null;
     }
 
     private function parseValor(mixed $raw): ?float

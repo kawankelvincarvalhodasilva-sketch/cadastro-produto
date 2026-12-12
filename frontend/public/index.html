@@ -3,108 +3,437 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo de Produtos — Gestão de Inventário</title>
+  <title>Estoque ON — Controle Inteligente de Inventário</title>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
-          <h1>Catálogo de Produtos</h1>
-          <p class="subtitle">Arquitetura em Camadas · PHP 8.3 &amp; PostgreSQL</p>
-        </div>
+  <!-- TELA INICIAL (SPLASH / BOAS-VINDAS) -->
+  <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <rect x="4" y="4" width="48" height="48" rx="14" fill="url(#eon-grad)" fill-opacity="0.16" stroke="url(#eon-grad)" stroke-width="2"/>
+          <path d="M28 14L40 21V35L28 42L16 35V21L28 14Z" stroke="#818CF8" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 21L28 28L40 21M28 28V42" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="42" cy="14" r="4.5" fill="#10B981" stroke="#090B0F" stroke-width="2"/>
+          <defs>
+            <linearGradient id="eon-grad" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366F1"/>
+              <stop offset="1" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
-      <div class="stats-pill" id="contador-produtos">0 produtos</div>
-    </header>
 
-    <div id="feedback-banner" class="banner oculto" role="status" aria-live="polite"></div>
+      <div class="welcome-status">
+        <span class="pulse-dot"></span>
+        <span>Sistema Ativo · v2.0</span>
+      </div>
 
-    <main class="workspace">
-      <section class="card form-panel" aria-labelledby="form-titulo">
-        <div class="card-header">
-          <h2 id="form-titulo">Novo Produto</h2>
-          <span id="modo-badge" class="badge badge-neutral">Cadastro</span>
+      <h1 id="welcome-title" class="welcome-title">Estoque <span>ON</span></h1>
+      <p class="welcome-subtitle">
+        Plataforma de gestão de inventário, movimentações de entrada e saída, categorização normalizada e auditoria rastreável.
+      </p>
+
+      <button type="button" id="btn-entrar-sistema" class="btn btn-primary btn-lg">
+        Entrar no Sistema
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL (OCULTA ATÉ CLICAR EM ENTRAR) -->
+  <div id="app-layout" class="app-layout oculto">
+    <div id="sidebar-overlay" class="sidebar-overlay oculto"></div>
+
+    <!-- SIDEBAR RETRÁTIL -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu principal">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <svg width="30" height="30" viewBox="0 0 56 56" fill="none" class="brand-icon">
+            <rect x="4" y="4" width="48" height="48" rx="14" fill="#6366F1" fill-opacity="0.2" stroke="#6366F1" stroke-width="2.5"/>
+            <path d="M28 15L39 21.5V34.5L28 41L17 34.5V21.5L28 15Z" stroke="#A5B4FC" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="42" cy="14" r="5" fill="#10B981"/>
+          </svg>
+          <span class="brand-text">Estoque <strong>ON</strong></span>
         </div>
 
-        <form id="produto-form" novalidate>
-          <input type="hidden" id="produto-id" />
+        <button type="button" id="btn-toggle-sidebar" class="btn-collapse" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
 
-          <div class="field-group">
-            <label for="categoria">Categoria</label>
-            <select id="categoria" name="categoria" required>
-              <option value="">Selecione uma categoria...</option>
-              <option value="Eletrônicos">Eletrônicos</option>
-              <option value="Periféricos">Periféricos</option>
-              <option value="Mobiliário">Mobiliário</option>
-              <option value="Áudio &amp; Vídeo">Áudio &amp; Vídeo</option>
-              <option value="Armazenamento">Armazenamento</option>
-              <option value="Redes">Redes</option>
-              <option value="Acessórios">Acessórios</option>
-            </select>
-            <span class="field-error" id="erro-categoria"></span>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="produtos" title="Produtos e Inventário">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span class="nav-label">Produtos &amp; Inventário</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="estoque" title="Entrada e Saída de Estoque">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span class="nav-label">Entrada &amp; Saída</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="categorias" title="Categorias">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+            <line x1="7" y1="7" x2="7.01" y2="7"/>
+          </svg>
+          <span class="nav-label">Categorias</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="auditoria" title="Histórico de Auditoria">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          <span class="nav-label">Histórico &amp; Auditoria</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-sair-tela" class="nav-item" title="Voltar à tela inicial">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-label">Tela Inicial</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-mobile-menu" class="btn-mobile-menu" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h2 id="page-title">Produtos &amp; Inventário</h2>
+            <p id="page-subtitle" class="subtitle">Gerencie o catálogo, preços e níveis de estoque</p>
           </div>
+        </div>
+        <div class="status-chip">
+          <span class="pulse-dot"></span>
+          <span>PostgreSQL Conectado</span>
+        </div>
+      </header>
 
-          <div class="field-group">
-            <label for="nome">Nome do Produto</label>
-            <input type="text" id="nome" name="nome" placeholder="Ex: Monitor Ultrawide 34&quot;" maxlength="120" required />
-            <span class="field-error" id="erro-nome"></span>
+      <div id="feedback-banner" class="banner oculto" role="status" aria-live="polite"></div>
+
+      <!-- ================= VIEW 1: PRODUTOS & INVENTÁRIO ================= -->
+      <section id="view-produtos" class="view-section">
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Produtos Cadastrados</span>
+            <strong class="kpi-value" id="kpi-total-produtos">0</strong>
           </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Categorias Ativas</span>
+            <strong class="kpi-value" id="kpi-total-categorias">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Estoque Crítico (&le; 5 un.)</span>
+            <strong class="kpi-value kpi-warn" id="kpi-estoque-critico">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Patrimônio em Estoque</span>
+            <strong class="kpi-value kpi-accent" id="kpi-valor-total">R$ 0,00</strong>
+          </div>
+        </div>
 
-          <div class="field-row">
-            <div class="field-group">
-              <label for="valor">Valor (R$)</label>
-              <input type="text" id="valor" name="valor" inputmode="decimal" placeholder="0,00" required />
-              <span class="field-error" id="erro-valor"></span>
+        <div class="workspace">
+          <!-- Formulário Produto -->
+          <div class="card">
+            <div class="card-header">
+              <h3 id="prod-form-titulo">Novo Produto</h3>
+              <span id="prod-modo-badge" class="badge badge-neutral">Cadastro</span>
             </div>
 
-            <div class="field-group">
-              <label for="estoque">Estoque (un.)</label>
-              <input type="number" id="estoque" name="estoque" min="0" step="1" placeholder="0" required />
-              <span class="field-error" id="erro-estoque"></span>
+            <form id="produto-form" novalidate>
+              <input type="hidden" id="prod-id" />
+
+              <div class="field-group">
+                <label for="prod-categoria">Categoria</label>
+                <select id="prod-categoria" required>
+                  <option value="">Carregando categorias...</option>
+                </select>
+                <span class="field-error" id="erro-prod-categoria_id"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="prod-nome">Nome do Produto</label>
+                <input type="text" id="prod-nome" placeholder="Ex: Monitor Ultrawide 34&quot;" maxlength="120" required />
+                <span class="field-error" id="erro-prod-nome"></span>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="prod-valor">Valor Unitário (R$)</label>
+                  <input type="text" id="prod-valor" inputmode="decimal" placeholder="0,00" required />
+                  <span class="field-error" id="erro-prod-valor"></span>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-estoque">Estoque Inicial (un.)</label>
+                  <input type="number" id="prod-estoque" min="0" step="1" placeholder="0" required />
+                  <span class="field-error" id="erro-prod-estoque"></span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="prod-descricao">Descrição Técnica</label>
+                <textarea id="prod-descricao" rows="3" maxlength="500" placeholder="Especificações, modelo, dimensões..." required></textarea>
+                <span class="field-error" id="erro-prod-descricao"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-prod-salvar" class="btn btn-primary">Cadastrar Produto</button>
+                <button type="button" id="btn-prod-cancelar" class="btn btn-ghost oculto">Cancelar Edição</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabela & Filtros Combinados -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Inventário</h3>
+              <span id="prod-contador" class="stats-pill">0 itens</span>
+            </div>
+
+            <div class="filters-bar">
+              <input type="search" id="filtro-prod-busca" placeholder="Buscar por nome ou descrição..." aria-label="Buscar produto" />
+              <select id="filtro-prod-categoria" aria-label="Filtrar por categoria">
+                <option value="">Todas as categorias</option>
+              </select>
+              <select id="filtro-prod-estoque" aria-label="Filtrar por status de estoque">
+                <option value="">Todos os saldos</option>
+                <option value="alto">Estoque Alto (&gt; 50 un.)</option>
+                <option value="normal">Normal (16 a 50 un.)</option>
+                <option value="baixo">Baixo (6 a 15 un.)</option>
+                <option value="critico">Crítico (1 a 5 un.)</option>
+                <option value="zerado">Zerado (0 un.)</option>
+              </select>
+              <button type="button" id="btn-limpar-filtros" class="btn btn-ghost btn-sm">Limpar</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th class="num">Valor</th>
+                    <th class="num">Estoque</th>
+                    <th class="actions-col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-produtos-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: ENTRADA & SAÍDA DE ESTOQUE ================= -->
+      <section id="view-estoque" class="view-section oculto">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-header">
+              <h3>Movimentar Estoque</h3>
+              <span class="badge badge-neutral">Transação ACID</span>
+            </div>
+
+            <form id="mov-form" novalidate>
+              <div class="field-group">
+                <label for="mov-produto">Produto</label>
+                <select id="mov-produto" required>
+                  <option value="">Selecione um produto...</option>
+                </select>
+                <span class="field-error" id="erro-mov-produto_id"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="mov-tipo">Tipo de Operação</label>
+                <select id="mov-tipo" required>
+                  <option value="">Selecione o tipo...</option>
+                  <optgroup label="Entradas (+ Saldo)">
+                    <option value="Compra / Reposição">Compra / Reposição (+)</option>
+                    <option value="Devolução de Cliente">Devolução de Cliente (+)</option>
+                    <option value="Ajuste de Entrada">Ajuste de Entrada (+)</option>
+                  </optgroup>
+                  <optgroup label="Saídas (- Saldo)">
+                    <option value="Venda / Expedição">Venda / Expedição (-)</option>
+                    <option value="Avaria / Perda">Avaria / Perda (-)</option>
+                    <option value="Ajuste de Saída">Ajuste de Saída (-)</option>
+                  </optgroup>
+                </select>
+                <span class="field-error" id="erro-mov-tipo"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="mov-quantidade">Quantidade (un.)</label>
+                <input type="number" id="mov-quantidade" min="1" step="1" placeholder="Ex: 10" required />
+                <span class="field-error" id="erro-mov-quantidade"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="mov-observacao">Observação / Documento (Opcional)</label>
+                <input type="text" id="mov-observacao" maxlength="255" placeholder="Ex: NF-e 4590, Pedido #102..." />
+                <span class="field-error" id="erro-mov-observacao"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-mov-salvar" class="btn btn-primary">Registrar Movimentação</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Extrato de Movimentações</h3>
+              <select id="filtro-mov-direcao" class="compact-select" aria-label="Filtrar por direção">
+                <option value="">Entradas e Saídas</option>
+                <option value="ENTRADA">Apenas Entradas (+)</option>
+                <option value="SAIDA">Apenas Saídas (-)</option>
+              </select>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Produto</th>
+                    <th>Operação</th>
+                    <th class="num">Qtd.</th>
+                    <th class="num">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-mov-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: CATEGORIAS ================= -->
+      <section id="view-categorias" class="view-section oculto">
+        <div class="workspace">
+          <div class="card">
+            <div class="card-header">
+              <h3 id="cat-form-titulo">Nova Categoria</h3>
+              <span id="cat-modo-badge" class="badge badge-neutral">Cadastro</span>
+            </div>
+
+            <form id="categoria-form" novalidate>
+              <input type="hidden" id="cat-id" />
+
+              <div class="field-group">
+                <label for="cat-nome">Nome da Categoria</label>
+                <input type="text" id="cat-nome" maxlength="80" placeholder="Ex: Periféricos Gamer" required />
+                <span class="field-error" id="erro-cat-nome"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="cat-descricao">Descrição (Opcional)</label>
+                <textarea id="cat-descricao" rows="3" maxlength="255" placeholder="Resumo dos itens agrupados nesta categoria..."></textarea>
+                <span class="field-error" id="erro-cat-descricao"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-cat-salvar" class="btn btn-primary">Salvar Categoria</button>
+                <button type="button" id="btn-cat-cancelar" class="btn btn-ghost oculto">Cancelar Edição</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Categorias Cadastradas</h3>
+              <span id="cat-contador" class="stats-pill">0 categorias</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th class="num">Produtos</th>
+                    <th class="actions-col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-cat-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: HISTÓRICO & AUDITORIA ================= -->
+      <section id="view-auditoria" class="view-section oculto">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Trilha de Auditoria Imutável (Append-Only)</h3>
+              <p class="subtitle">Registro automático de todas as operações de criação, edição, exclusão e movimentação</p>
+            </div>
+            <div class="filters-inline">
+              <select id="filtro-aud-entidade" class="compact-select" aria-label="Filtrar por entidade">
+                <option value="">Todas as entidades</option>
+                <option value="PRODUTO">Produto</option>
+                <option value="ESTOQUE">Estoque</option>
+                <option value="CATEGORIA">Categoria</option>
+              </select>
+              <select id="filtro-aud-acao" class="compact-select" aria-label="Filtrar por ação">
+                <option value="">Todas as ações</option>
+                <option value="CRIACAO">Criação</option>
+                <option value="EDICAO">Edição</option>
+                <option value="EXCLUSAO">Exclusão</option>
+                <option value="MOVIMENTACAO_ENTRADA">Entrada Estoque</option>
+                <option value="MOVIMENTACAO_SAIDA">Saída Estoque</option>
+              </select>
             </div>
           </div>
 
-          <div class="field-group">
-            <label for="descricao">Descrição Técnica</label>
-            <textarea id="descricao" name="descricao" rows="3" maxlength="500" placeholder="Especificações principais, modelo, dimensões..." required></textarea>
-            <span class="field-error" id="erro-descricao"></span>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data/Hora</th>
+                  <th>Entidade</th>
+                  <th>Ação</th>
+                  <th>IP Origem</th>
+                  <th>Alterações (Antes &rarr; Depois)</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-aud-corpo"></tbody>
+            </table>
           </div>
-
-          <div class="form-actions">
-            <button type="submit" id="btn-salvar" class="btn btn-primary">Cadastrar Produto</button>
-            <button type="button" id="btn-cancelar" class="btn btn-ghost oculto">Cancelar Edição</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card table-panel" aria-labelledby="lista-titulo">
-        <div class="card-header">
-          <h2 id="lista-titulo">Inventário Cadastrado</h2>
-          <input type="search" id="filtro-busca" class="search-input" placeholder="Filtrar por nome ou categoria..." aria-label="Filtrar produtos" />
-        </div>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Produto</th>
-                <th>Categoria</th>
-                <th class="num">Valor</th>
-                <th class="num">Estoque</th>
-                <th class="actions-col">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tabela-corpo">
-              <tr>
-                <td colspan="5" class="empty-state">Carregando inventário...</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 
   <script type="module" src="./js/app.js"></script>

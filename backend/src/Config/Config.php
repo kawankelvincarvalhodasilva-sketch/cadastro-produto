@@ -6,22 +6,27 @@ namespace App\Config;
 
 final class Config
 {
-    /** @return array{host:string,port:string,dbname:string,user:string,pass:string} */
+    /**
+     * @return array{host:string,port:int,dbname:string,user:string,pass:string,password:string}
+     */
     public static function dbConfig(): array
     {
+        $pass = (string)(getenv('DB_PASS') ?: 'app_secret');
+
         return [
-            'host'   => getenv('DB_HOST') ?: 'db',
-            'port'   => getenv('DB_PORT') ?: '5432',
-            'dbname' => getenv('DB_NAME') ?: 'produtos_db',
-            'user'   => getenv('DB_USER') ?: 'app_user',
-            'pass'   => getenv('DB_PASS') ?: 'app_password',
+            'host'     => (string)(getenv('DB_HOST') ?: 'db'),
+            'port'     => (int)(getenv('DB_PORT') ?: 5432),
+            'dbname'   => (string)(getenv('DB_NAME') ?: 'estoque_on'),
+            'user'     => (string)(getenv('DB_USER') ?: 'app_user'),
+            'pass'     => $pass,
+            'password' => $pass,
         ];
     }
 
     /** @return string[] */
     public static function corsAllowedOrigins(): array
     {
-        $raw = getenv('CORS_ALLOWED_ORIGINS') ?: 'http://localhost:8080,http://127.0.0.1:8080';
+        $raw = (string)(getenv('CORS_ORIGINS') ?: 'http://localhost:8080');
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
     }
 }

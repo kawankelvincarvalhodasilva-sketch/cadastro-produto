@@ -13,9 +13,25 @@ final class ProdutoController
 {
     public function __construct(private readonly ProdutoService $service) {}
 
-    public function listar(): Response
+    public function listar(Request $request): Response
     {
-        $produtos = $this->service->listar();
+        $filtros = [];
+        $busca = trim($request->query('busca'));
+        if ($busca !== '') {
+            $filtros['busca'] = $busca;
+        }
+
+        $catId = $request->query('categoria_id');
+        if ($catId !== '' && ctype_digit($catId)) {
+            $filtros['categoria_id'] = (int)$catId;
+        }
+
+        $statusEstoque = trim($request->query('status_estoque'));
+        if ($statusEstoque !== '') {
+            $filtros['status_estoque'] = $statusEstoque;
+        }
+
+        $produtos = $this->service->listar($filtros);
         return Response::json([
             'data' => ProdutoPresenter::colecao($produtos),
             'meta' => ['total' => count($produtos)],
@@ -32,9 +48,7 @@ final class ProdutoController
 
     public function cadastrar(Request $request): Response
     {
-        $payload = $request->jsonBody();
-        $produto = $this->service->cadastrar($payload);
-
+        $produto = $this->service->cadastrar($request->jsonBody(), $request->remoteAddr);
         return Response::json([
             'data' => ProdutoPresenter::item($produto),
         ], 201)->withHeader('Location', '/produtos/' . $produto->id);
@@ -42,9 +56,7 @@ final class ProdutoController
 
     public function atualizar(Request $request, array $params): Response
     {
-        $payload = $request->jsonBody();
-        $produto = $this->service->atualizar((int)$params['id'], $payload);
-
+        $produto = $this->service->atualizar((int)$params['id'], $request->jsonBody(), $request->remoteAddr);
         return Response::json([
             'data' => ProdutoPresenter::item($produto),
         ]);
@@ -52,7 +64,7 @@ final class ProdutoController
 
     public function remover(Request $request, array $params): Response
     {
-        $this->service->remover((int)$params['id']);
+        $this->service->remover((int)$params['id'], $request->remoteAddr);
         return Response::empty(204);
     }
 }
